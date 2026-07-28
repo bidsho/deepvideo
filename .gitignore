@@ -1,0 +1,10 @@
+.env
+*.pyc
+__pycache__/
+venv/
+.vscode/
+__pycache__/
+*.pyc
+.env
+venv/
+env/

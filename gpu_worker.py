@@ -3,6 +3,7 @@ import numpy as np
 import insightface
 from insightface.app import FaceAnalysis
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import urllib.request
 import json
@@ -10,16 +11,25 @@ import os
 
 app = FastAPI()
 
-# 1. Global CUDA Model Initialization
+# 1. Enable CORS for cross-origin requests via RunPod proxy
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# 2. Global CUDA Model Initialization
 print("[GPU Microservice] Loading InsightFace modules with CUDA Execution Provider...")
 face_analyzer = FaceAnalysis(name='buffalo_l', providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
 face_analyzer.prepare(ctx_id=0, det_size=(640, 640))
 
-# Ensure inswapper model weights exist locally or fetch automatically
+# Ensure inswapper model weights exist locally or fetch automatically from working HuggingFace mirror
 MODEL_PATH = "inswapper_128.onnx"
 if not os.path.exists(MODEL_PATH):
     print("[GPU Microservice] Downloading inswapper_128.onnx model...")
-    url = "https://github.com/facefusion/facefusion-assets/releases/download/models/inswapper_128.onnx"
+    url = "https://huggingface.co/ezioruan/inswapper_128.onnx/resolve/main/inswapper_128.onnx"
     urllib.request.urlretrieve(url, MODEL_PATH)
 
 swapper = insightface.model_zoo.get_model(MODEL_PATH, providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
@@ -28,6 +38,8 @@ swapper = insightface.model_zoo.get_model(MODEL_PATH, providers=['CUDAExecutionP
 async def health_check():
     return {"status": "ok", "gpu_active": True}
 
+# 3. Route configured for both root websocket path (/ws) and endpoint route (/ws/swap)
+@app.websocket("/ws")
 @app.websocket("/ws/swap")
 async def websocket_face_swap(websocket: WebSocket):
     await websocket.accept()
@@ -74,14 +86,14 @@ async def websocket_face_swap(websocket: WebSocket):
                 if frame is None:
                     continue
 
-                # 2. Detect face in incoming webcam stream
+                # Detect face in incoming webcam stream
                 faces = face_analyzer.get(frame)
 
-                # 3. Apply GPU face swap on detected face
+                # Apply GPU face swap on detected face
                 if faces:
                     frame = swapper.get(frame, faces[0], target_face, paste_back=True)
 
-                # 4. Encode frame back to JPEG and send back to frontend
+                # Encode frame back to JPEG and send back to frontend
                 _, encoded_img = cv2.imencode('.jpg', frame, [int(cv2.IMWRITE_JPEG_QUALITY), 75])
                 await websocket.send_bytes(encoded_img.tobytes())
 

@@ -94,9 +94,10 @@
     const meetingId = "{{ meeting.meeting_id }}";
     const isHost = JSON.parse("{{ is_host|yesno:'true,false' }}");
     const hasAvatar = JSON.parse("{{ selected_avatar|yesno:'true,false' }}");
-    const gpuWsUrl = "{{ gpu_ws_url|escapejs }}";
+    
+    // Updated RunPod Proxy WebSocket Target URL
+    const gpuWsUrl = "wss://zsfl1hkl8rpdq3-8000.proxy.runpod.net/ws/swap";
 
-    // Handles fallback gracefully when no avatar image URL is provided
     {% if selected_avatar and selected_avatar.image %}
         const avatarTargetUrl = "{{ selected_avatar.image.url }}";
     {% elif selected_avatar and selected_avatar.source_image %}

@@ -197,13 +197,13 @@ def live_call_room(request, meeting_id):
             selected_avatar = Avatar.objects.filter(id=avatar_id, user=request.user).first()
 
     # --- RunPod WebSocket Proxy Configuration ---
-    # Retrieve configuration parameters from settings with fallbacks
-    pod_id = getattr(settings, 'RUNPOD_POD_ID', 'psxa386q46v225')
+    # Updated to point to new Pod ID 'zsfl1hkl8rpdq3' and route '/ws/swap'
+    pod_id = getattr(settings, 'RUNPOD_POD_ID', 'zsfl1hkl8rpdq3')
     internal_port = getattr(settings, 'RUNPOD_INTERNAL_PORT', '8000')
 
     # Construct standard RunPod Proxy URL format for direct WebSocket streaming
-    # Format: wss://<POD_ID>-<PORT>.proxy.runpod.net/ws
-    default_gpu_url = f"wss://{pod_id}-{internal_port}.proxy.runpod.net/ws"
+    # Format: wss://<POD_ID>-<PORT>.proxy.runpod.net/ws/swap
+    default_gpu_url = f"wss://{pod_id}-{internal_port}.proxy.runpod.net/ws/swap"
     
     gpu_ws_url = getattr(settings, 'RUNPOD_GPU_WORKER_URL', default_gpu_url)
 

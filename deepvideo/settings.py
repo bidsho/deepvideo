@@ -15,7 +15,7 @@ ALLOWED_HOSTS = ['*']
 AUTH_USER_MODEL = 'accounts.User'
 
 # ─── RUNPOD GPU MICROSERVICE ───
-RUNPOD_POD_ID = env('RUNPOD_POD_ID', default='vz352ib8ilqkkv')
+RUNPOD_POD_ID = env('RUNPOD_POD_ID', default='zsfl1hkl8rpdq3')
 RUNPOD_INTERNAL_PORT = env('RUNPOD_INTERNAL_PORT', default='8000')
 
 # Correct RunPod WebSocket proxy URL format
