@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>deepvideo | Real-Time AI Avatar Video Calls</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 w-full bg-slate-950/80 backdrop-blur-md border-b border-slate-900 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="" class="flex items-center space-x-2">
+                <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">deepvideo.</span>
+            </a>
+            
+            <nav class="hidden md:flex space-x-8 text-sm font-medium text-slate-300">
+                <a href="#features" class="hover:text-white transition">Features</a>
+                <a href="#pricing" class="hover:text-white transition">Pricing</a>
+                <a href="#how-it-works" class="hover:text-white transition">How it Works</a>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                <a href="/accounts/login/" class="text-sm font-medium hover:text-indigo-400 transition">Sign In</a>
+                <a href="/accounts/signup/" class="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-500 transition shadow-lg shadow-indigo-500/25">
+                    Start Free Trial
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-24 lg:pt-48 lg:pb-36 overflow-hidden">
+        <!-- Glow effects -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/3 left-1/3 w-[300px] h-[300px] bg-purple-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 mb-6">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span> Next-Gen WebRTC Video Rooms
+            </span>
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight max-w-5xl mx-auto leading-tight">
+                Animate Your Real-Time <br>
+                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500 bg-clip-text text-transparent">AI Avatar on Video Calls</span>
+            </h1>
+            <p class="mt-6 text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                Skip the messy room prep and stage fright. Host meetings using a perfectly photorealistic, dynamic AI representation of yourself synced seamlessly via WebRTC.
+            </p>
+
+            <div class="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
+                <a href="/accounts/signup/" class="w-full sm:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl transition shadow-lg shadow-indigo-500/20 text-center">
+                    Get Started Free
+                </a>
+                <a href="#how-it-works" class="w-full sm:w-auto px-8 py-4 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white font-semibold rounded-xl transition border border-slate-800 text-center">
+                    See How It Works
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Value Propositions / Features -->
+    <section id="features" class="py-24 border-t border-slate-900 bg-slate-950/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-20">
+                <h2 class="text-3xl sm:text-4xl font-bold">Why choose deepvideo?</h2>
+                <p class="mt-4 text-slate-400">Everything you need for clean, professional, and bandwidth-friendly real-time communication.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-slate-900/40 border border-slate-900 p-8 rounded-2xl relative overflow-hidden group hover:border-slate-800 transition">
+                    <div class="w-12 h-12 bg-indigo-600/10 rounded-xl flex items-center justify-center text-indigo-400 mb-6 group-hover:bg-indigo-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-user-tie text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Flawless AI Avatars</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Simply upload an avatar photograph. Our AI processes, prepares, and validates your model so it's always call-ready.</p>
+                </div>
+                <!-- Feature 2 -->
+                <div class="bg-slate-900/40 border border-slate-900 p-8 rounded-2xl relative overflow-hidden group hover:border-slate-800 transition">
+                    <div class="w-12 h-12 bg-purple-600/10 rounded-xl flex items-center justify-center text-purple-400 mb-6 group-hover:bg-purple-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-bolt text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Ultra-Low Latency</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Stream your voice and dynamic coordinate maps using peer-to-peer WebRTC connections, rendering smooth animations instantly.</p>
+                </div>
+                <!-- Feature 3 -->
+                <div class="bg-slate-900/40 border border-slate-900 p-8 rounded-2xl relative overflow-hidden group hover:border-slate-800 transition">
+                    <div class="w-12 h-12 bg-pink-600/10 rounded-xl flex items-center justify-center text-pink-400 mb-6 group-hover:bg-pink-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-hourglass-half text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Interactive Smart Timers</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Real-time session control and subscription checks ensure you never go over your usage caps, with beautiful live HUD indicators.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-24 border-t border-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-20">
+                <h2 class="text-3xl sm:text-4xl font-bold">Simple, transparent pricing</h2>
+                <p class="mt-4 text-slate-400">Choose the perfect plan to fuel your remote avatar workflow.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Free Plan -->
+                <div class="bg-slate-900/30 border border-slate-900 p-8 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-300">Free Trial</h3>
+                        <div class="mt-4 flex items-baseline">
+                            <span class="text-4xl font-extrabold">$0</span>
+                            <span class="text-slate-500 ml-1">/month</span>
+                        </div>
+                        <ul class="mt-8 space-y-4 text-sm text-slate-400">
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> 60 Call Minutes Included</li>
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> 1 Active Avatar Model</li>
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> Up to 2 Participants</li>
+                        </ul>
+                    </div>
+                    <a href="/accounts/signup/" class="mt-8 w-full py-3 bg-slate-900 hover:bg-slate-800 text-center font-semibold rounded-xl transition border border-slate-800 block text-sm">Sign Up Free</a>
+                </div>
+
+                <!-- Pro Plan -->
+                <div class="bg-slate-900/60 border-2 border-indigo-500 p-8 rounded-2xl flex flex-col justify-between relative">
+                    <span class="absolute top-0 right-8 -translate-y-1/2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500 text-white">POPULAR</span>
+                    <div>
+                        <h3 class="text-lg font-semibold text-indigo-400">Premium Pro</h3>
+                        <div class="mt-4 flex items-baseline">
+                            <span class="text-4xl font-extrabold">$29</span>
+                            <span class="text-slate-500 ml-1">/month</span>
+                        </div>
+                        <ul class="mt-8 space-y-4 text-sm text-slate-300">
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> Unlimited Call Minutes</li>
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> 5 Active Avatar Models</li>
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> High Definition Rendering</li>
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> Custom Waiting Rooms</li>
+                        </ul>
+                    </div>
+                    <a href="/accounts/signup/" class="mt-8 w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-center font-semibold rounded-xl transition shadow-lg shadow-indigo-500/20 block text-sm">Go Premium</a>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="bg-slate-900/30 border border-slate-900 p-8 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-300">Enterprise</h3>
+                        <div class="mt-4 flex items-baseline">
+                            <span class="text-4xl font-extrabold">Custom</span>
+                        </div>
+                        <ul class="mt-8 space-y-4 text-sm text-slate-400">
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> Custom-Trained Avatars</li>
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> Multi-party (100+ users)</li>
+                            <li><i class="fa-solid fa-check text-indigo-400 mr-2"></i> Dedicated Server Support</li>
+                        </ul>
+                    </div>
+                    <a href="/accounts/signup/" class="mt-8 w-full py-3 bg-slate-900 hover:bg-slate-800 text-center font-semibold rounded-xl transition border border-slate-800 block text-sm">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-slate-500 text-sm">
+            <p>&copy; 2026 deepvideo Inc. All rights reserved.</p>
+            <div class="flex space-x-6 mt-4 sm:mt-0">
+                <a href="#" class="hover:text-slate-300 transition">Privacy Policy</a>
+                <a href="#" class="hover:text-slate-300 transition">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

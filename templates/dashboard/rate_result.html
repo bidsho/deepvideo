@@ -1,0 +1,80 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<style>
+    :root {
+        --bidstay-dark: #030f26;
+        --bidstay-green: #00d285;
+    }
+    .rate-card {
+        border: none;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(3, 15, 38, 0.05);
+    }
+    .badge-info-custom {
+        background: rgba(59, 130, 246, 0.1);
+        color: #1d4ed8;
+        font-weight: 600;
+    }
+    .btn-action-bidstay {
+        background: var(--bidstay-green);
+        color: #030f26;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+    }
+    .btn-action-bidstay:hover {
+        background: #00b371;
+        color: #030f26;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card rate-card p-4 text-center">
+                <div class="mb-3">
+                    <a href="{% url 'dashboard' %}" class="btn btn-sm btn-light rounded-pill px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+
+                <h4 class="fw-bold text-dark mb-1">{{ giftcard.name }}</h4>
+                <p class="text-muted small mb-4">{{ country.name }} • <span class="badge badge-info-custom px-2 py-1">{{ card_type }}</span></p>
+
+                <hr class="my-4 opacity-25">
+
+                {% if rate_entry %}
+                    <div class="py-3">
+                        <h6 class="text-uppercase text-muted small fw-semibold tracking-wide mb-1">Current Exchange Rate</h6>
+                        <h1 class="display-5 fw-extrabold text-dark mb-2">
+                            ₦{{ rate_entry.rate }} <span class="fs-4 text-muted fw-normal">/$1</span>
+                        </h1>
+                        <p class="text-secondary small">
+                            <i class="bi bi-info-circle me-1"></i> 
+                            Trade limits: {{ country.currency }}{{ rate_entry.minimum_amount }} - {{ country.currency }}{{ rate_entry.maximum_amount }}
+                        </p>
+                    </div>
+
+                    <div class="mt-4">
+                        
+    <a href="{% url 'create_trade' rate_entry.id %}" class="btn btn-action-bidstay rounded-pill w-100 py-3 shadow-sm">
+        <i class="bi bi-currency-exchange me-2"></i> Proceed to Sell Card
+    </a>
+
+                    </div>
+                {% else %}
+                    <div class="py-5">
+                        <i class="bi bi-exclamation-triangle text-warning display-4 mb-3"></i>
+                        <h5 class="fw-bold text-dark">Rate Currently Unvailable</h5>
+                        <p class="text-muted small px-3">
+                            We don't have an active exchange value listed for this specific combination setup at the moment. Please contact support or try a different card type.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Fund Calling Wallet | deepvideo{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h5 class="fw-bold text-dark mb-1">Fund Digital Wallet</h5>
+    <p class="text-secondary small mb-0">Select a credit pack below to reload your dynamic calling minutes stream account instantly.</p>
+</div>
+
+<div class="row g-4">
+    {% for plan in plans %}
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-4 bg-white position-relative">
+                <span class="badge bg-light text-dark border rounded-pill position-absolute top-3 end-3 px-3 py-1.5 fw-semibold text-capitalize">
+                    Active Pack
+                </span>
+                
+                <div class="fs-1 text-success my-3">
+                    <i class="bi bi-wallet2 text-success" style="color: #00d285 !important;"></i>
+                </div>
+                
+                <h5 class="fw-bold text-dark mb-1">{{ plan.name }}</h5>
+                <p class="text-secondary small mb-2">Prepaid Metered Credit Bundle</p>
+                
+                <div class="bg-light rounded-3 p-2 mb-3">
+                    <span class="fw-bold text-dark d-block fs-5">+{{ plan.allocated_minutes }} Mins</span>
+                </div>
+                
+                <h3 class="fw-extrabold text-dark mb-4">₦{{ plan.price_monthly }}</h3>
+                
+                <form action="{% url 'subscriptions:paystack_checkout' %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="plan_id" value="{{ plan.id }}">
+                    <button type="submit" class="btn btn-success w-100 text-dark fw-bold rounded-3 py-2.5" style="background-color: #00d285; border: none;">
+                        <i class="bi bi-credit-card-2-front-fill me-2"></i> Fund via Paystack
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-secondary">No wallet credit plan items configured in Django Admin yet.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

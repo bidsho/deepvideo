@@ -1,0 +1,66 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Billing History | deepvideo{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h5 class="fw-bold text-dark mb-1">Billing & Transactions</h5>
+        <p class="text-secondary small mb-0">Review historical payments, account funding operations, and receipts.</p>
+    </div>
+    <a href="{% url 'subscriptions:initiate_topup' %}" class="btn btn-success text-dark fw-bold rounded-3 px-4 py-2" style="background-color: #00d285; border: none;">
+        <i class="bi bi-plus-circle-fill me-2"></i> Fund Wallet
+    </a>
+</div>
+
+<!-- Transaction Table Layout Box -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light border-0">
+                <tr>
+                    <th class="text-secondary small fw-semibold ps-4 py-3" style="width: 25%;">Transaction Date</th>
+                    <th class="text-secondary small fw-semibold py-3" style="width: 30%;">Reference ID</th>
+                    <th class="text-secondary small fw-semibold py-3" style="width: 15%;">Gateway</th>
+                    <th class="text-secondary small fw-semibold py-3" style="width: 15%;">Amount</th>
+                    <th class="text-secondary small fw-semibold pe-4 py-3 text-end" style="width: 15%;">Status</th>
+                </tr>
+            </thead>
+            <tbody class="border-top-0">
+                {% for payment in payments %}
+                    <tr>
+                        <td class="ps-4 py-3 text-dark font-medium">
+                            {{ payment.created_at|date:"M d, Y" }}
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">{{ payment.created_at|date:"h:i A" }}</small>
+                        </td>
+                        <td class="py-3 text-muted font-monospace small">
+                            {{ payment.transaction_id }}
+                        </td>
+                        <td class="py-3 text-dark text-capitalize small">
+                            {{ payment.payment_gateway }}
+                        </td>
+                        <td class="py-3 text-dark fw-bold">
+                            ₦{{ payment.amount|floatformat:2 }}
+                        </td>
+                        <td class="pe-4 py-3 text-end">
+                            <span class="badge rounded-pill px-3 py-1.5 fw-semibold {% if payment.status == 'succeeded' or payment.status == 'success' %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">
+                                {{ payment.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="fs-2 text-muted mb-2">
+                                <i class="bi bi-receipt-cutoff"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">No Transactions Found</h6>
+                            <p class="text-secondary small mb-0">You haven't initiated or completed any wallet payments yet.</p>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

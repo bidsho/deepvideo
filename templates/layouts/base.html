@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}deepvideo | Next-Gen AI Video Rooms{% endblock %}</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 6 & Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Google Font (Poppins) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root { 
+            --sidebar-width: 280px; 
+            --primary-green: #00d285;
+            --primary-hover-green: #00b371;
+            --dark-blue: #030f26; 
+            --dark-blue-light: #071630;
+            --glass: rgba(255, 255, 255, 0.95);
+            --text-muted-color: #8fa0bc;
+        }
+
+        body { 
+            background-color: #f4f7fc; 
+            font-family: 'Poppins', sans-serif; 
+            overflow-x: hidden; 
+        }
+
+        /* --- Desktop Sidebar Styling --- */
+        #sidebar { 
+            width: var(--sidebar-width); 
+            height: 100vh; 
+            position: fixed; 
+            background: var(--dark-blue); 
+            color: white; 
+            z-index: 1000;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-brand {
+            padding: 30px 25px;
+            font-weight: 800;
+            font-size: 24px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            text-decoration: none;
+        }
+
+        .sidebar-brand i {
+            color: var(--primary-green);
+        }
+
+        /* --- Custom Navigation Item Styling --- */
+        .nav-container {
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .nav-link { 
+            color: #94a3b8; 
+            padding: 14px 22px; 
+            margin: 4px 18px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .nav-link i { 
+            width: 28px; 
+            font-size: 1.2rem; 
+            transition: transform 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-link.active { 
+            background: var(--primary-green); 
+            color: #030f26 !important; 
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0, 210, 133, 0.25);
+        }
+        
+        .nav-link.active i {
+            transform: scale(1.1);
+        }
+
+        /* --- Main Content Wrap Engine --- */
+        .main-content { 
+            margin-left: var(--sidebar-width); 
+            min-height: 100vh;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Top Navigation Header Panels --- */
+        .glass-nav {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            padding: 15px 30px;
+            box-shadow: 0 4px 12px rgba(3, 15, 38, 0.02);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-header {
+            display: none;
+            background: var(--dark-blue);
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- Responsive Media Adjustments --- */
+        @media (max-width: 991.98px) {
+            #sidebar { display: none !important; }
+            .main-content { margin-left: 0; }
+            .mobile-header { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 999; }
+        }
+
+        /* --- Utility UI Components --- */
+        .btn-add-funds-plus {
+            background: var(--primary-green);
+            color: #030f26;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 210, 133, 0.2);
+            transition: all 0.2s;
+        }
+        .btn-add-funds-plus:hover {
+            background: var(--primary-hover-green);
+            color: #030f26;
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+<body>
+
+<!-- DESKTOP SIDEBAR -->
+<div id="sidebar">
+    <a href="/" class="sidebar-brand">
+        <i class="bi bi-camera-reels-fill"></i> deepvideo.
+    </a>
+    <div class="nav-container">
+        <!-- Top Navigation Segment -->
+        <div class="nav-group">
+           <a href="{% url 'main_dashboard' %}" class="nav-link {% if 'dashboard' in request.path %}active{% endif %}">
+    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+</a>
+           <a href="{% url 'manage_avatars' %}" class="nav-link {% if 'avatars' in request.path %}active{% endif %}">
+    <i class="bi bi-person-bounding-box"></i> My Avatars
+</a>
+            <a href="/calls/history/" class="nav-link {% if 'history' in request.path %}active{% endif %}">
+                <i class="bi bi-clock-history"></i> Call History
+            </a>
+           <a href="{% url 'subscriptions:initiate_topup' %}" class="nav-link {% if 'billing' in request.path or 'topup' in request.path %}active{% endif %}">
+    <i class="bi bi-credit-card-fill"></i> Subscriptions
+</a>
+<a href="{% url 'subscriptions:payment_history' %}" class="nav-link {% if 'history' in request.path %}active{% endif %}">
+    <i class="bi bi-clock-history"></i> Billing History
+</a>
+
+<a href="{% url 'call_dashboard' %}" class="nav-link {% if 'dashboard' in request.path %}active{% endif %}">
+    <i class="bi bi-grid-1x2-fill"></i>  Call Dashboard
+</a>
+        </div>
+
+        <!-- Bottom Actions Segment -->
+        <div class="nav-group">
+            <hr class="mx-3 opacity-20 text-light">
+           <a href="{% url 'profile_settings' %}" class="nav-link {% if 'settings' in request.path %}active{% endif %}">
+                <i class="bi bi-person-gear"></i> Profile Settings
+            </a>
+            <a href="/accounts/logout/" class="nav-link">
+                <i class="bi bi-box-arrow-left"></i> Sign Out
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- MOBILE TOP NAV -->
+<div class="mobile-header">
+    <button class="btn btn-outline-light border-0 fs-4 py-0 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+        <i class="fas fa-bars"></i>
+    </button>
+    <h5 class="mb-0 fw-bold d-flex align-items-center gap-2">
+        <i class="bi bi-camera-reels-fill text-success" style="color: var(--primary-green) !important;"></i> deepvideo
+    </h5>
+    <div class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: var(--primary-green) !important; color: #030f26 !important;">
+        {% if user.remaining_minutes %} {{ user.remaining_minutes }} min {% else %} 0 min {% endif %}
+    </div>
+</div>
+
+<!-- MOBILE OFFCANVAS DRAWER -->
+<div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar" style="background-color: var(--dark-blue) !important; width: 280px;">
+    <div class="offcanvas-header border-bottom border-secondary">
+        <h5 class="offcanvas-title fw-bold text-white d-flex align-items-center gap-2">
+            <i class="bi bi-camera-reels-fill" style="color: var(--primary-green)"></i> deepvideo
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <div class="nav-container">
+            <div class="nav-group">
+                <!-- <a href="" class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a> -->
+                <a href="/accounts/avatars/" class="nav-link {% if 'avatars' in request.path %}active{% endif %}">
+                    <i class="bi bi-person-bounding-box"></i> My Avatars
+                </a>
+                <a href="/calls/history/" class="nav-link {% if 'history' in request.path %}active{% endif %}">
+                    <i class="bi bi-clock-history"></i> Call History
+                </a>
+                <a href="{% url 'subscriptions:initiate_topup' %}" class="nav-link {% if 'billing' in request.path or 'topup' in request.path %}active{% endif %}">
+                    <i class="bi bi-credit-card-fill"></i> Subscriptions
+                </a>
+            </div>
+            <div class="nav-group mb-4">
+                <hr class="mx-3 opacity-20 text-light">
+                <a href="/accounts/profile/" class="nav-link {% if 'profile' in request.path %}active{% endif %}">
+                    <i class="bi bi-person-gear"></i> Settings
+                </a>
+                <a href="/accounts/logout/" class="nav-link">
+                    <i class="bi bi-box-arrow-left"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT WRAPPER -->
+<div class="main-content">
+    <!-- Desktop Top Glass Navigation -->
+    <div class="glass-nav d-none d-lg-flex">
+        <div class="d-flex align-items-center gap-3">
+            <h4 class="mb-0 fw-bold text-dark">{% block page_title %}Dashboard{% endblock %}</h4>
+        </div>
+        
+        <div class="d-flex align-items-center gap-4">
+            <!-- Account Wallet / Minutes Status -->
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-secondary text-sm">Remaining Minutes:</span>
+                <span class="badge rounded-pill px-3 py-2 fw-bold text-dark" style="background-color: var(--primary-green);">
+                    {% if user.remaining_minutes %} {{ user.remaining_minutes }} min {% else %} 0 min {% endif %}
+                </span>
+                <a href="{% url 'subscriptions:initiate_topup' %}" class="nav-link {% if 'billing' in request.path or 'topup' in request.path %}active{% endif %}">
+    <i class="bi bi-credit-card-fill"></i> Subscriptions
+</a>
+            </div>
+            
+            <div class="vr bg-secondary opacity-30 my-1" style="height: 25px;"></div>
+            
+            <!-- User Status Info -->
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-dark font-medium text-sm">{{ user.username }}</span>
+                {% if user.profile_pic %}
+                    <img src="{{ user.profile_pic.url }}" alt="Profile" class="rounded-circle object-fit-cover" style="width: 38px; height: 38px; border: 2px solid var(--primary-green);">
+                {% else %}
+                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Dynamic Content Blocks -->
+    <div class="container-fluid p-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        <!-- Dynamic Templates Inherit Here -->
+        {% endblock %}
+    </div>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

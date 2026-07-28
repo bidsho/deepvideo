@@ -1,0 +1,97 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Pre-Call Setup | deepvideo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h2 class="fw-bold text-white mb-2">Pre-Call Setup</h2>
+            <p class="text-secondary mb-4">
+                {% if is_host %}
+                    Check your devices and choose an avatar before entering.
+                {% else %}
+                    Check your camera and microphone before joining.
+                {% endif %}
+            </p>
+
+            <div class="card bg-dark text-white border-secondary rounded-4 p-4 shadow-lg mb-4">
+                <div class="row align-items-center">
+                    
+                    <!-- Video Preview Stream -->
+                    <div class="{% if is_host and avatars %}col-md-7{% else %}col-12{% endif %} mb-3 mb-md-0">
+                        <div class="position-relative rounded-3 overflow-hidden bg-black d-flex align-items-center justify-content-center" style="height: 280px;">
+                            <video id="lobbyPreview" autoplay playsinline muted class="w-100 h-100 object-fit-cover"></video>
+                            
+                            {% if is_host %}
+                            <span id="selectedAvatarBadge" class="badge position-absolute top-0 start-0 m-3 d-none" style="background-color: var(--primary-green, #00d285); color: #000;">
+                                Avatar Selected
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Host Avatar Selection List -->
+                    {% if is_host and avatars %}
+                    <div class="col-md-5 text-start">
+                        <h6 class="fw-bold mb-2 text-white"><i class="bi bi-person-bounding-box me-2"></i>Select Your Avatar</h6>
+                        <div class="avatar-selector border border-secondary rounded-3 p-2 bg-black mb-3" style="max-height: 220px; overflow-y: auto;">
+                            {% for avatar in avatars %}
+                            <div class="d-flex align-items-center p-2 mb-2 rounded avatar-option" 
+                                 style="cursor: pointer; background: #1a1a1a; transition: border 0.2s;" 
+                                 onclick="selectLobbyAvatar('{{ avatar.id }}', this)">
+                                <img src="{{ avatar.source_image.url }}" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                <span class="small text-truncate text-white">{{ avatar.name }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- Join Live Call Form -->
+            <form action="{% url 'live_call_room' meeting.meeting_id %}" method="GET">
+                {% if is_host %}
+                    <!-- Selected Avatar ID sent to live call room -->
+                    <input type="hidden" name="selected_avatar_id" id="selectedAvatarInput" value="">
+                {% endif %}
+
+                <button type="submit" class="btn text-dark fw-bold btn-lg rounded-pill px-5" style="background-color: var(--primary-green, #00d285);">
+                    <i class="bi bi-telephone-fill me-2"></i>Join Call
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+let lobbyStream = null;
+
+// Devices Check
+async function initLobbyDevices() {
+    try {
+        lobbyStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById('lobbyPreview').srcObject = lobbyStream;
+    } catch (err) {
+        console.error("Camera/Mic access error:", err);
+        alert("Camera or Microphone permission is required to proceed.");
+    }
+}
+
+{% if is_host %}
+// Host Avatar Selection Logic
+function selectLobbyAvatar(avatarId, element) {
+    document.querySelectorAll('.avatar-option').forEach(el => el.style.border = "none");
+    element.style.border = "2px solid var(--primary-green, #00d285)";
+    
+    document.getElementById('selectedAvatarInput').value = avatarId;
+    document.getElementById('selectedAvatarBadge').classList.remove('d-none');
+}
+{% endif %}
+
+window.onload = initLobbyDevices;
+</script>
+{% endblock %}

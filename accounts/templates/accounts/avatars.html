@@ -1,0 +1,145 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}My Avatars | deepvideo{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h5 class="fw-bold text-dark mb-1">Your Digital Models</h5>
+        <p class="text-secondary small mb-0">Manage and upload imagery profiles used for your video streams.</p>
+    </div>
+    <button class="btn btn-success text-dark fw-bold rounded-3 px-4 py-2" data-bs-toggle="modal" data-bs-target="#uploadAvatarModal">
+        <i class="bi bi-cloud-arrow-up-fill me-2"></i> Upload New Avatar
+    </button>
+</div>
+
+<!-- Alert Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<!-- Avatar Grid Layout -->
+<div class="row g-4">
+    {% for avatar in avatars %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white position-relative">
+                
+                <!-- Action Dropdown Trigger Menu -->
+                <div class="position-absolute top-3 start-3 z-3">
+                    <div class="dropdown">
+                        <button class="btn btn-light btn-sm rounded-circle shadow-sm border-0 p-2 d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 32px; height: 32px;">
+                            <i class="bi bi-three-dots-vertical text-dark"></i>
+                        </button>
+                        <ul class="dropdown-menu border-0 shadow rounded-3 text-sm p-2">
+                            <li>
+                                <button class="dropdown-item rounded-2 text-dark" data-bs-toggle="modal" data-bs-target="#editAvatarModal-{{ avatar.id }}">
+                                    <i class="bi bi-pencil-square me-2 text-secondary"></i> Edit Details
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider bg-light"></li>
+                            <li>
+                                <form action="{% url 'delete_avatar' avatar.id %}" method="POST" onsubmit="return confirm('Are you sure you want to completely delete this avatar?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item rounded-2 text-danger">
+                                        <i class="bi bi-trash3-fill me-2"></i> Delete Model
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Display Media Body -->
+                <div class="position-relative bg-dark d-flex align-items-center justify-content-center" style="height: 220px;">
+                    <img src="{{ avatar.source_image.url }}" alt="{{ avatar.name }}" class="w-100 h-100 object-fit-cover">
+                    <span class="position-absolute top-3 end-3 badge px-3 py-2 rounded-pill {% if avatar.status == 'ready' %}bg-success{% elif avatar.status == 'failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                        {{ avatar.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-dark mb-1">{{ avatar.name }}</h6>
+                    <small class="text-secondary d-block">Created on {{ avatar.created_at|date:"M d, Y" }}</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: Dynamic Edit Form per Instance Loop -->
+        <div class="modal fade" id="editAvatarModal-{{ avatar.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-lg">
+                    <form action="{% url 'edit_avatar' avatar.id %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="modal-header border-bottom-0 p-4 pb-0">
+                            <h5 class="fw-bold text-dark">Modify Avatar Settings</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <div class="mb-3">
+                                <label class="form-label text-secondary small fw-medium">Modify Name</label>
+                                <input type="text" name="name" class="form-control rounded-3 p-2.5" value="{{ avatar.name }}" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-secondary small fw-medium">Replace Portrait Image (Optional)</label>
+                                <input type="file" name="source_image" class="form-control rounded-3 p-2.5">
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Leave image upload field empty if you only want to change the label identifier.</small>
+                        </div>
+                        <div class="modal-footer border-top-0 p-4 pt-0">
+                            <button type="button" class="btn btn-light rounded-3 px-4 py-2" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-success text-dark rounded-3 px-4 py-2 fw-bold">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                <div class="fs-1 text-secondary mb-3">
+                    <i class="bi bi-person-bounding-box"></i>
+                </div>
+                <h5 class="fw-bold text-dark">No Avatars Found</h5>
+                <p class="text-secondary small mx-auto mb-4" style="max-width: 400px;">You haven't uploaded an avatar portrait yet. Upload one to begin training your custom model.</p>
+                <button class="btn btn-success text-dark fw-bold rounded-3 px-4 py-2 mx-auto" data-bs-toggle="modal" data-bs-target="#uploadAvatarModal">
+                    Upload Your First Image
+                </button>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Modal: Upload Avatar Form -->
+<div class="modal fade" id="uploadAvatarModal" tabindex="-1" aria-labelledby="uploadAvatarModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-header border-bottom-0 p-4 pb-0">
+                    <h5 class="fw-bold text-dark" id="uploadAvatarModalLabel">Upload Avatar Source Image</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-medium">Avatar Label / Name</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-secondary small fw-medium">Source Portrait File</label>
+                        {{ form.source_image }}
+                    </div>
+                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Make sure your face is centered, evenly lit, and clearly visible.</small>
+                </div>
+                <div class="modal-footer border-top-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light rounded-3 px-4 py-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success text-dark rounded-3 px-4 py-2 fw-bold">Upload Model</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

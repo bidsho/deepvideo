@@ -1,0 +1,202 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepVideo | Guest Portal Login</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #c9a054;
+            --dark-navy: #0f172a;
+            --bg-light: #fafafa;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            background-image: linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .login-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+            border: 1px solid rgba(15, 23, 42, 0.05);
+        }
+
+        .brand-logo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--dark-navy);
+            text-align: center;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .brand-logo span {
+            color: var(--primary-color);
+        }
+
+        .login-box h2 {
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 35px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .form-label {
+            color: #475569;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .form-control {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: var(--dark-navy);
+            padding: 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: var(--primary-color);
+            color: var(--dark-navy);
+            box-shadow: 0 0 0 3px rgba(201, 160, 84, 0.15);
+        }
+
+        .btn-login {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(201, 160, 84, 0.2);
+        }
+
+        .btn-login:hover {
+            background: #b38e46;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(201, 160, 84, 0.3);
+        }
+
+        .forgot-link {
+            font-size: 0.85rem;
+            color: #64748b;
+            text-decoration: none;
+            float: right;
+            margin-top: 5px;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-color);
+        }
+
+        /* Django Messages Styling */
+        .alert {
+            padding: 12px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: none;
+            animation: shake 0.5s;
+        }
+
+        .alert-error, .alert-danger {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fee2e2;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .signup-footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .signup-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .signup-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-box">
+        <div class="brand-logo">Deep<span>Video</span></div>
+        <h2>Sign in to Guest Portal</h2>
+        
+        <!-- Django Messages Handling -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} shadow-sm">
+                    <i class="fas fa-exclamation-circle me-1"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter account username" required>
+            </div>
+            
+            <div class="mb-2">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <a href="{% url 'forgot_password' %}" class="forgot-link">Forgot Password?</a>
+
+            <button type="submit" class="btn-login">Access Portal</button>
+        </form>
+
+        <div class="signup-footer">
+            New to DeepVideo? <a href="{% url 'signup' %}">Create Profile</a>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

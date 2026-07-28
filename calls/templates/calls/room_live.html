@@ -1,0 +1,396 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ meeting.title }} | Live Call{% endblock %}
+
+{% block content %}
+<div class="container-fluid vh-100 d-flex flex-column bg-dark text-white p-3">
+    <!-- Header bar -->
+    <div class="d-flex justify-content-between align-items-center mb-3 px-3">
+        <div>
+            <h5 class="fw-bold mb-0 text-white">{{ meeting.title }}</h5>
+            <small class="text-secondary">Room ID: <code>{{ meeting.meeting_id }}</code></small>
+        </div>
+        
+        <div class="d-flex align-items-center gap-3">
+            <div id="timerContainer" class="bg-black bg-opacity-50 px-3 py-1 rounded-3 border border-secondary border-opacity-20 d-flex align-items-center">
+                <i class="bi bi-clock me-2 text-warning"></i>
+                <span id="callTimer" class="fw-bold font-monospace fs-6">00:00</span>
+            </div>
+
+            <span id="liveStatusBadge" class="badge bg-danger rounded-pill px-3 py-2">
+                <i class="bi bi-record-fill me-1 animate-pulse"></i> LIVE
+            </span>
+        </div>
+    </div>
+
+    <!-- Video Grid Container -->
+    <div class="flex-grow-1 d-flex align-items-center justify-content-center mb-3">
+        <div id="videoGrid" class="row w-100 h-100 g-3 justify-content-center align-items-center">
+            
+            <!-- Local User Stream / GPU Accelerated Swap Feed -->
+            <div class="col-12 col-md-6 h-100 position-relative">
+                <div class="card h-100 bg-black border-secondary border-opacity-20 overflow-hidden rounded-4 position-relative d-flex align-items-center justify-content-center">
+                    
+                    {% if selected_avatar %}
+                        <!-- Canvas displaying incoming GPU-processed frames -->
+                        <canvas id="avatarCanvas" width="640" height="480" class="w-100 h-100 object-fit-contain"></canvas>
+                        <!-- Hidden raw webcam element kept in DOM for frame capturing -->
+                        <video id="localVideo" autoplay playsinline muted style="position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;"></video>
+                    {% else %}
+                        <video id="localVideo" autoplay playsinline muted class="w-100 h-100 object-fit-cover"></video>
+                    {% endif %}
+
+                    <!-- Local User Label -->
+                    <div class="position-absolute bottom-0 start-0 p-3 bg-dark bg-opacity-75 rounded-top-end text-white text-xs fw-medium d-flex align-items-center gap-2" style="z-index: 10;">
+                        <span>{{ participant.user.username|default:participant.guest_display_name|default:"You" }} (You)</span>
+                        {% if selected_avatar %}
+                            <span class="badge text-dark fs-6 ms-1" style="background-color: #00d285; font-size: 0.7rem !important;">
+                                <i class="bi bi-gpu-card me-1"></i>RunPod GPU Swap Active
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Remote Peer Stream -->
+            <div class="col-12 col-md-6 h-100 position-relative" id="remoteVideoContainer">
+                <div class="card h-100 bg-black border-secondary border-opacity-20 overflow-hidden rounded-4 position-relative d-flex align-items-center justify-content-center">
+                    <div id="remotePlaceholder" class="text-center text-secondary">
+                        <div class="spinner-border text-light mb-2" role="status"></div>
+                        <p class="mb-0 text-sm">Waiting for remote participant to join...</p>
+                    </div>
+                    <video id="remoteVideo" autoplay playsinline class="w-100 h-100 object-fit-cover d-none"></video>
+                    <div id="remoteLabel" class="position-absolute bottom-0 start-0 p-3 bg-dark bg-opacity-75 rounded-top-end text-white text-xs fw-medium d-none">
+                        Guest
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Floating Control Bar -->
+    <div class="d-flex justify-content-center align-items-center gap-3 py-2 bg-black bg-opacity-50 rounded-4 px-4 mx-auto mb-2">
+        <button id="toggleMicBtn" class="btn btn-outline-light rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;" onclick="toggleAudio()">
+            <i class="bi bi-mic-fill fs-5" id="micIcon"></i>
+        </button>
+
+        <button id="toggleCamBtn" class="btn btn-outline-light rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;" onclick="toggleVideo()">
+            <i class="bi bi-camera-video-fill fs-5" id="camIcon"></i>
+        </button>
+
+        <button id="shareScreenBtn" class="btn btn-outline-light rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;" onclick="shareScreen()">
+            <i class="bi bi-display fs-5"></i>
+        </button>
+
+        <button class="btn btn-danger rounded-circle p-3 d-flex align-items-center justify-content-center ms-3" style="width: 50px; height: 50px;" onclick="leaveCall()">
+            <i class="bi bi-telephone-x-fill fs-5"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    const meetingId = "{{ meeting.meeting_id }}";
+    const isHost = JSON.parse("{{ is_host|yesno:'true,false' }}");
+    const hasAvatar = JSON.parse("{{ selected_avatar|yesno:'true,false' }}");
+    const gpuWsUrl = "{{ gpu_ws_url|escapejs }}";
+
+    // Handles fallback gracefully when no avatar image URL is provided
+    {% if selected_avatar and selected_avatar.image %}
+        const avatarTargetUrl = "{{ selected_avatar.image.url }}";
+    {% elif selected_avatar and selected_avatar.source_image %}
+        const avatarTargetUrl = "{{ selected_avatar.source_image.url }}";
+    {% else %}
+        const avatarTargetUrl = "";
+    {% endif %}
+
+    const MAX_CALL_DURATION_MINUTES = parseInt("{{ meeting.max_duration|default:40 }}", 10);
+    let secondsElapsed = 0;
+    let timerInterval = null;
+
+    let localStream;
+    let peerConnection;
+    let socket;
+    let gpuSocket;
+    let iceCandidateQueue = [];
+    let isGpuFrameReceived = false;
+
+    const rtcConfig = {
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+    };
+
+    async function initCall() {
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia({ 
+                video: { width: { ideal: 640 }, height: { ideal: 480 } }, 
+                audio: true 
+            });
+            
+            const localVideoEl = document.getElementById('localVideo');
+            if (localVideoEl) {
+                localVideoEl.srcObject = localStream;
+                await localVideoEl.play().catch(e => console.warn("Auto-play blocked:", e));
+            }
+
+            if (hasAvatar) {
+                initGpuSwapPipeline();
+            }
+        } catch (err) {
+            console.error('Error accessing media devices:', err);
+            alert('Could not access camera/microphone.');
+            return;
+        }
+
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        socket = new WebSocket(`${wsProtocol}${window.location.host}/ws/call/${meetingId}/`);
+
+        socket.onopen = () => {
+            console.log("[Django Channels] Connected to signaling server.");
+            socket.send(JSON.stringify({ type: 'user_joined' }));
+        };
+
+        socket.onmessage = async (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'user_joined') {
+                if (isHost) createOffer();
+            } else if (data.offer) {
+                if (!peerConnection) createPeerConnection();
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+                await processIceCandidateQueue();
+
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+                socket.send(JSON.stringify({ answer: answer }));
+            } else if (data.answer) {
+                if (peerConnection) {
+                    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                    await processIceCandidateQueue();
+                }
+            } else if (data.candidate) {
+                const candidate = new RTCIceCandidate(data.candidate);
+                if (peerConnection && peerConnection.remoteDescription && peerConnection.remoteDescription.type) {
+                    await peerConnection.addIceCandidate(candidate);
+                } else {
+                    iceCandidateQueue.push(candidate);
+                }
+            }
+        };
+
+        startCallTimer();
+    }
+
+    // --- GPU Streaming Face Swap Engine ---
+    function initGpuSwapPipeline() {
+        const canvas = document.getElementById('avatarCanvas');
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        const videoElement = document.getElementById('localVideo');
+
+        const hiddenCanvas = document.createElement('canvas');
+        const hiddenCtx = hiddenCanvas.getContext('2d');
+        hiddenCanvas.width = 640;
+        hiddenCanvas.height = 480;
+
+        // Fallback drawing loop: renders raw webcam onto canvas until GPU worker returns swapped frames
+        const fallbackInterval = setInterval(() => {
+            if (!isGpuFrameReceived && videoElement && videoElement.readyState >= 2) {
+                ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+            } else if (isGpuFrameReceived) {
+                clearInterval(fallbackInterval);
+            }
+        }, 33);
+
+        console.log("[RunPod] Connecting to:", gpuWsUrl);
+        gpuSocket = new WebSocket(gpuWsUrl);
+        gpuSocket.binaryType = 'arraybuffer';
+
+        gpuSocket.onopen = () => {
+            console.log("[RunPod GPU Worker] WebSocket Connected.");
+            
+            let fullTargetUrl = avatarTargetUrl;
+            if (avatarTargetUrl && !avatarTargetUrl.startsWith('http')) {
+                fullTargetUrl = window.location.origin + avatarTargetUrl;
+            }
+
+            if (!fullTargetUrl || fullTargetUrl.includes('127.0.0.1') || fullTargetUrl.includes('localhost')) {
+                console.warn("[RunPod] Localhost URL detected or avatar empty. Fallback image used for GPU worker.");
+                fullTargetUrl = "https://raw.githubusercontent.com/deepinsight/insightface/master/python-package/insightface/data/images/t1.jpg";
+            }
+
+            gpuSocket.send(JSON.stringify({
+                type: 'init',
+                target_image_url: fullTargetUrl
+            }));
+
+            // Send webcam frames to GPU at ~30 FPS
+            setInterval(() => {
+                if (gpuSocket.readyState === WebSocket.OPEN && videoElement && videoElement.readyState >= 2) {
+                    hiddenCtx.drawImage(videoElement, 0, 0, hiddenCanvas.width, hiddenCanvas.height);
+                    hiddenCanvas.toBlob((blob) => {
+                        if (blob && gpuSocket.readyState === WebSocket.OPEN) {
+                            gpuSocket.send(blob);
+                        }
+                    }, 'image/jpeg', 0.65);
+                }
+            }, 33);
+        };
+
+        gpuSocket.onmessage = (event) => {
+            isGpuFrameReceived = true;
+            const blob = new Blob([event.data], { type: 'image/jpeg' });
+            const img = new Image();
+            const url = URL.createObjectURL(blob);
+            
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+            };
+            img.src = url;
+        };
+
+        gpuSocket.onerror = (err) => {
+            console.error("[RunPod GPU Worker] Connection error:", err);
+        };
+    }
+
+    // --- WebRTC Logic ---
+    function createPeerConnection() {
+        if (peerConnection) return;
+        peerConnection = new RTCPeerConnection(rtcConfig);
+
+        if (hasAvatar) {
+            const canvas = document.getElementById('avatarCanvas');
+            const canvasStream = canvas.captureStream ? canvas.captureStream(30) : canvas.mozCaptureStream(30);
+            const swappedVideoTrack = canvasStream.getVideoTracks()[0];
+            const realAudioTrack = localStream ? localStream.getAudioTracks()[0] : null;
+
+            if (swappedVideoTrack) peerConnection.addTrack(swappedVideoTrack, canvasStream);
+            if (realAudioTrack) peerConnection.addTrack(realAudioTrack, localStream);
+        } else if (localStream) {
+            localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+        }
+
+        peerConnection.ontrack = (event) => {
+            const remoteVideo = document.getElementById('remoteVideo');
+            const placeholder = document.getElementById('remotePlaceholder');
+            const label = document.getElementById('remoteLabel');
+
+            if (remoteVideo) {
+                remoteVideo.srcObject = event.streams[0];
+                remoteVideo.classList.remove('d-none');
+                remoteVideo.play().catch(e => console.warn("Remote video auto-play blocked:", e));
+            }
+            if (placeholder) placeholder.classList.add('d-none');
+            if (label) label.classList.remove('d-none');
+        };
+
+        peerConnection.onicecandidate = (event) => {
+            if (event.candidate && socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ candidate: event.candidate }));
+            }
+        };
+    }
+
+    async function createOffer() {
+        createPeerConnection();
+        try {
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ offer: offer }));
+            }
+        } catch (e) {
+            console.error("[WebRTC] Offer error:", e);
+        }
+    }
+
+    async function processIceCandidateQueue() {
+        while (iceCandidateQueue.length > 0) {
+            const candidate = iceCandidateQueue.shift();
+            try {
+                await peerConnection.addIceCandidate(candidate);
+            } catch (e) {
+                console.error("[WebRTC] ICE candidate error:", e);
+            }
+        }
+    }
+
+    function startCallTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const totalMaxSeconds = MAX_CALL_DURATION_MINUTES * 60;
+            const remainingSeconds = totalMaxSeconds - secondsElapsed;
+
+            const mins = Math.floor(secondsElapsed / 60);
+            const secs = secondsElapsed % 60;
+            const timerEl = document.getElementById('callTimer');
+            if (timerEl) {
+                timerEl.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                leaveCall();
+            }
+        }, 1000);
+    }
+
+    function toggleAudio() {
+        if (!localStream) return;
+        const audioTrack = localStream.getAudioTracks()[0];
+        if (audioTrack) {
+            audioTrack.enabled = !audioTrack.enabled;
+            const micIcon = document.getElementById('micIcon');
+            if (micIcon) {
+                micIcon.className = audioTrack.enabled 
+                    ? "bi bi-mic-fill fs-5" 
+                    : "bi bi-mic-mute-fill fs-5 text-danger";
+            }
+        }
+    }
+
+    function toggleVideo() {
+        if (!localStream) return;
+        const videoTrack = localStream.getVideoTracks()[0];
+        if (videoTrack) {
+            videoTrack.enabled = !videoTrack.enabled;
+            const camIcon = document.getElementById('camIcon');
+            if (camIcon) {
+                camIcon.className = videoTrack.enabled 
+                    ? "bi bi-camera-video-fill fs-5" 
+                    : "bi bi-camera-video-off-fill fs-5 text-danger";
+            }
+        }
+    }
+
+    async function shareScreen() {
+        try {
+            const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+            const screenTrack = screenStream.getVideoTracks()[0];
+
+            if (peerConnection) {
+                const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                if (sender) sender.replaceTrack(screenTrack);
+            }
+        } catch (err) {
+            console.error("Screen share error:", err);
+        }
+    }
+
+    function leaveCall() {
+        if (timerInterval) clearInterval(timerInterval);
+        if (localStream) localStream.getTracks().forEach(track => track.stop());
+        if (socket) socket.close();
+        if (gpuSocket) gpuSocket.close();
+        window.location.href = '{% url "main_dashboard" %}';
+    }
+
+    window.addEventListener('DOMContentLoaded', initCall);
+</script>
+{% endblock %}

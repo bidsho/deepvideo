@@ -1,0 +1,20 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Access Denied | deepvideo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-5 text-center">
+            <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
+                <div class="text-danger mb-3">
+                    <i class="bi bi-exclamation-triangle-fill display-3"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Cannot Start Call</h4>
+                <p class="text-secondary text-sm my-3">{{ message }}</p>
+                <a href="/accounts/dashboard/" class="btn btn-dark rounded-3 py-2 px-4 fw-medium">Return to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

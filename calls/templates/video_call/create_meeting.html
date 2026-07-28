@@ -1,0 +1,34 @@
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 600px;">
+    <h3>Configure Call</h3>
+    <p class="text-muted">Set up duration, participant caps, and security prior to starting.</p>
+    
+    <form method="POST" class="card p-4 shadow-sm">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label class="form-label">Call Title</label>
+            {{ form.title }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Max Duration (Minutes) [Step 23]</label>
+            {{ form.max_duration_minutes }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Max Participants [Step 24]</label>
+            {{ form.max_participants }}
+        </div>
+
+        <div class="mb-3 form-check">
+            {{ form.enable_waiting_room }}
+            <label class="form-check-label">Enable Waiting Room [Step 25]</label>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">Create & Generate Link</button>
+    </form>
+</div>
+{% endblock %}

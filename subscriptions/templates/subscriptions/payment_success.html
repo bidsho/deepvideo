@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Payment Successful | deepvideo{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="card border-0 shadow-sm rounded-4 p-5 bg-white mx-auto" style="max-width: 500px;">
+        <div class="fs-1 text-success mb-3">
+            <i class="bi bi-check-circle-fill" style="color: #00d285;"></i>
+        </div>
+        
+        <h4 class="fw-bold text-dark mb-2">Payment Successful!</h4>
+        <p class="text-secondary small mb-4">Your account wallet has been funded successfully.</p>
+        
+        <div class="bg-light rounded-3 p-4 mb-4 text-start">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary small">Amount Charged:</span>
+                <span class="fw-bold text-dark">₦{{ amount|floatformat:2 }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary small">Call-time Added:</span>
+                <span class="fw-bold text-success">+{{ minutes }} Minutes</span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <span class="text-secondary small">Gateway Reference:</span>
+                <span class="text-muted small text-break">{{ reference }}</span>
+            </div>
+        </div>
+        
+        <a href="{% url 'profile_settings' %}" class="btn btn-dark rounded-3 px-4 py-2 w-100 fw-bold">
+            Return to Dashboard Settings
+        </a>
+    </div>
+</div>
+{% endblock %}
